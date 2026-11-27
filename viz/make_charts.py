@@ -311,8 +311,73 @@ def customer_charts() -> None:
     save(fig, "value_at_risk")
 
 
+def store_charts() -> None:
+    from store_insights import pipeline, pos_data
+    from store_insights.forecast import evaluate, load_panel
+    from store_insights.run import replay_summary, totals
+
+    con = pipeline.connect()
+    p = load_panel(con)
+    scores = evaluate(p).drop(columns="fallback_to_last_year").mean().sort_values(ascending=False)
+    labels = {
+        "same_week_last_year": "Same week last year (naive rule)",
+        "pooled_model": "One pooled ML model for all stores",
+        "store_model_with_trend": "Per-store model with a trend term",
+        "store_model": "Per-store model, shared seasonal profile",
+        "new_store": "New store: only 8 weeks of own data",
+    }
+    fig, ax = plt.subplots(figsize=(8.5, 3.4))
+    ax.barh([labels[k] for k in scores.index], scores.values, color=[BLUE if k == "store_model" else CONTEXT for k in scores.index], height=0.58)
+    for i, v in enumerate(scores.values):
+        ax.text(v + 0.003, i, f"{v:.1%}", va="center", fontsize=10, color=INK)
+    ax.xaxis.set_major_locator(mtick.MultipleLocator(0.05))
+    ax.xaxis.set_major_formatter(mtick.PercentFormatter(1, decimals=0))
+    ax.set_xlim(0, scores.max() * 1.15)
+    ax.grid(axis="y", visible=False)
+    ax.set_title("Forecast error per store and category (WAPE), lower is better")
+    subtitle(ax, "24 stores · 52 test weeks · forecasts made 1 to 4 weeks ahead")
+    bar_ends(ax)
+    save(fig, "store_forecast_variants")
+
+    r = replay_summary(pos_data.load(), p)
+    t = totals(r)[::-1]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True)
+    colors = [BLUE, BLUE, CONTEXT]
+    axes[0].barh(t.index, t.lost_sales_pct_of_demand, color=colors, height=0.55)
+    axes[1].barh(t.index, t.average_stock_eur / 1000, color=colors, height=0.55)
+    for i, (a, b) in enumerate(zip(t.lost_sales_pct_of_demand, t.average_stock_eur / 1000)):
+        axes[0].text(a + 0.04, i, f"{a:.2f}%", va="center", fontsize=10, color=INK)
+        axes[1].text(b + 6, i, f"EUR {b:,.0f}k", va="center", fontsize=10, color=INK)
+    axes[0].set_title("Demand lost to empty shelves", fontsize=11.5)
+    axes[1].set_title("Average stock, 24 stores", fontsize=11.5)
+    axes[0].set_xlim(0, t.lost_sales_pct_of_demand.max() * 1.3)
+    axes[1].set_xlim(0, t.average_stock_eur.max() / 1000 * 1.3)
+    axes[0].xaxis.set_major_locator(mtick.MultipleLocator(1))
+    axes[0].xaxis.set_major_formatter(mtick.PercentFormatter(100, decimals=0))
+    for ax in axes:
+        ax.grid(axis="y", visible=False)
+        bar_ends(ax)
+    axes[1].set_xlabel("EUR k")
+    fig.suptitle("Order advice replayed over 26 weeks with the same customer demand", x=0.01, ha="left", fontsize=13, fontweight="bold", color=INK, y=1.02)
+    fig.subplots_adjust(top=0.8, wspace=0.08)
+    save(fig, "store_advice_replay")
+
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    ax.scatter(r.lines_ordered_pct, r.lost_pct_own, s=64, color=CONTEXT, edgecolor="white", linewidth=1.5, label="Own ordering", zorder=3)
+    ax.scatter(r.lines_ordered_pct, r.lost_pct_weekly, s=64, color=BLUE, edgecolor="white", linewidth=1.5, label="Advice, complete list every week", zorder=3)
+    ax.xaxis.set_major_formatter(mtick.PercentFormatter(100, decimals=0))
+    ax.yaxis.set_major_formatter(mtick.PercentFormatter(100, decimals=0))
+    ax.set_xlabel("Share of order lines the store actually placed each week")
+    ax.set_ylabel("Demand lost to empty shelves")
+    ax.set_ylim(-0.4, r.lost_pct_own.max() * 1.1)
+    ax.legend(loc="upper right")
+    ax.set_title("Forgotten order lines, not bad forecasts, empty the shelves")
+    subtitle(ax, "One dot per store · last 26 weeks · correlation between lines placed and lost demand: " + f"{np.corrcoef(r.lines_ordered_pct, r.lost_pct_own)[0, 1]:.2f}")
+    save(fig, "store_lines_vs_lost")
+
+
 def main() -> None:
-    for fn in (forecast_charts, supplier_chart, data_quality_chart, kpi_chart, trading_chart, customer_charts):
+    for fn in (forecast_charts, supplier_chart, data_quality_chart, kpi_chart, trading_chart, customer_charts, store_charts):
         fn()
         print("done", fn.__name__)
 

@@ -162,3 +162,99 @@ def test_segments_and_assortment_gaps(customers):
     assert 3 <= info["k"] <= 6 and seg.segment_name.notna().all()
     gaps = m.assortment_gaps(customers, seg)
     assert (gaps.peer_penetration >= 0.5).all() and (gaps.expected_weekly_revenue > 0).all()
+
+
+@pytest.fixture(scope="session")
+def store_env(tmp_path_factory):
+    import sqlite3
+
+    from store_insights import forecast, pipeline, pos_data
+
+    db_path, checks = pipeline.run(tmp_path_factory.mktemp("store_insights"), force=True)
+    con = sqlite3.connect(db_path)
+    return {"con": con, "checks": checks, "data": pos_data.load(), "panel": forecast.load_panel(con)}
+
+
+def test_store_pipeline_reconciles_and_reproduces_true_sales(store_env):
+    checks, con, data = store_env["checks"], store_env["con"], store_env["data"]
+    assert checks["reconciled"] and checks["duplicate_rows_removed"] == 630 and checks["missing_store_days"] == 1
+    assert con.execute("SELECT COUNT(*) FROM load_rejects").fetchone()[0] == checks["rejected_rows"] > 0
+    loaded = pd.read_sql_query("SELECT date, sku, units, stock_end FROM fact_sales WHERE store_id = 'ST02' ORDER BY date, sku", con)
+    truth = data.daily[data.daily.store_id == "ST02"].sort_values(["date", "sku"])
+    assert (loaded.units.to_numpy() == truth.units.to_numpy()).all()
+    assert (loaded.stock_end.to_numpy() == truth.stock_end.to_numpy()).all()
+
+
+def test_store_view_shows_peers_only_as_a_large_enough_group(store_env, monkeypatch):
+    from store_insights import analysis
+
+    view = analysis.StoreView(store_env["con"], "ST05")
+    cats = view.categories()
+    assert "store_id" not in cats.columns and (cats.peers.dropna() >= analysis.MIN_PEERS).all() and cats.peers.notna().any()
+    monkeypatch.setattr(analysis, "MIN_PEERS", 99)
+    assert view.categories().peer_median_growth_pct.isna().all()
+    with pytest.raises(KeyError):
+        analysis.StoreView(store_env["con"], "ST99")
+
+
+def test_missed_sales_estimate_is_close_to_the_truth(store_env):
+    from store_insights.analysis import StoreView
+
+    data, con = store_env["data"], store_env["con"]
+    sold = data.daily.units.to_numpy().reshape(data.demand.shape)
+    true = (data.demand[:, -84:] - sold[:, -84:]).sum()
+    estimate = sum(StoreView(con, s).lost_sales().lost_units.sum() for s in data.stores.store_id)
+    assert abs(estimate / true - 1) < 0.15
+
+
+def test_store_model_beats_same_week_last_year(store_env):
+    from store_insights.forecast import evaluate
+
+    scores = evaluate(store_env["panel"], cold_start=False)
+    assert scores.store_model.mean() < 0.6 * scores.same_week_last_year.mean()
+    assert (scores.fallback_to_last_year == (scores.store_model > scores.same_week_last_year)).all()
+
+
+def test_forecast_reason_explains_the_direction_of_the_change():
+    from store_insights.forecast import _reason
+
+    assert "promotion that has ended" in _reason(-0.14, 0.05, -0.20, 0.02, np.array([51, 52]))
+    assert "busier" in _reason(0.25, 0.22, 0.0, 0.02, np.array([51, 52]))
+    assert _reason(0.01, 0.2, -0.15, 0.0, np.array([10])).startswith("Stable")
+
+
+def test_order_rules_round_to_cases_and_keep_slow_movers_on_the_shelf():
+    from store_insights.advice import order_quantities
+
+    qty, fast = order_quantities(
+        expected=np.array([100.0, 100.0, 0.4, 0.4]),
+        stock=np.array([20.0, 400.0, 0.0, 5.0]),
+        on_order=np.zeros(4),
+        case=np.array([6, 6, 3, 3]),
+        units_per_week=np.array([40.0, 40.0, 0.2, 0.2]),
+    )
+    assert fast.tolist() == [True, True, False, False]
+    assert qty[0] % 6 == 0 and qty[0] >= 100 - 20
+    assert qty.tolist()[1:] == [0, 3, 0]
+
+
+def test_complete_order_list_cuts_lost_sales(store_env):
+    from store_insights.advice import replay
+
+    same = replay(store_env["data"], store_env["panel"], weeks=13)
+    complete = replay(store_env["data"], store_env["panel"], weeks=13, complete=True)
+    assert complete.lost_revenue_advice.sum() < 0.5 * same.lost_revenue_own.sum()
+    assert same.lost_revenue_advice.sum() < same.lost_revenue_own.sum()
+
+
+def test_summary_text_with_an_invented_number_is_rejected(store_env):
+    from store_insights import narrative, report
+
+    facts = report.collect(store_env["con"], store_env["panel"], "ST05")["facts"]
+    for section, f in facts.items():
+        assert narrative.verified(narrative.template(section, f), f)
+    honest = lambda section, f: f"Revenue was {f['revenue']}, {f['growth']} against last year."
+    invented = lambda section, f: f"Revenue was {f['revenue']}, and will grow 12.5% next month."
+    assert narrative.brief("analysis", facts["analysis"], honest)[1].startswith("language model")
+    text, source = narrative.brief("analysis", facts["analysis"], invented)
+    assert "rejected" in source and text == narrative.template("analysis", facts["analysis"])

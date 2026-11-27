@@ -207,7 +207,7 @@ PAGE = """<!DOCTYPE html>
   <h1>Data & AI portfolio</h1>
   <p>Interactive views from the projects in <a href="https://github.com/truijter98/data-ai-portfolio">truijter98/data-ai-portfolio</a>. All data is synthetic, generated for a fictional pharmaceutical wholesaler. Hover over any chart for details.</p>
 </header>
-<nav><a href="#customers">Customers</a><a href="#forecasting">Forecasting</a><a href="#operations">Operations & suppliers</a><a href="#trading">Trading research</a></nav>
+<nav><a href="store_report.html">Example store report →</a><a href="#customers">Customers</a><a href="#forecasting">Forecasting</a><a href="#operations">Operations & suppliers</a><a href="#trading">Trading research</a></nav>
 <section id="customers">
   <h2>Customers: churn, segments and cost-to-serve</h2>
   <p class="note">A churn model (logistic regression, ROC AUC {auc}, {lift}× lift in the top 10%) gives every active drugstore, pharmacy and hospital a probability of stopping within 13 weeks. Set against net margin it shows where a loss would hurt most. K-means groups stores by what they buy, and the whale curve shows which customers cost more to serve than they earn.</p>

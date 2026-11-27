@@ -1,12 +1,12 @@
 # Data & AI portfolio — supply chain, governance and agents
 
-Nine working projects around one fictional company, **PharmaDistrib**, a pharmaceutical wholesaler. They show how I approach data and AI in a regulated supply chain: start from the business question, measure against a baseline, keep humans in charge of decisions, and document everything so others can check it.
+Ten working projects around one fictional company, **PharmaDistrib**, a pharmaceutical wholesaler. They show how I approach data and AI in a regulated supply chain: start from the business question, measure against a baseline, keep humans in charge of decisions, and document everything so others can check it.
 
 All data is synthetic or fictional. The projects are rewritten versions of patterns I built in practice, without any employer code, names or figures.
 
 ![Churn by region](docs/img/customer_churn_region.png)
 
-**Look first:** [notebook: machine learning per drugstore](notebooks/01_customer_segments_and_churn.ipynb) · [notebook: forecasting walkthrough](notebooks/02_forecasting_walkthrough.ipynb) · interactive dashboard in [`docs/index.html`](docs/index.html)
+**Look first:** [notebook: machine learning per drugstore](notebooks/01_customer_segments_and_churn.ipynb) · [notebook: forecasting walkthrough](notebooks/02_forecasting_walkthrough.ipynb) · [store insights: the report a shop owner gets](store_insights/) · interactive dashboard in [`docs/index.html`](docs/index.html)
 
 ## Projects
 
@@ -20,12 +20,13 @@ All data is synthetic or fictional. The projects are rewritten versions of patte
 | 6 | [Warehouse KPI pipeline](ops_kpi_pipeline/) | Can the Monday KPI routine run by itself? | Messy Excel exports, idempotent runs, archive, logs, loud failures |
 | 7 | [Social media automation](social_media_bot/) | Can a content account run without posting mistakes? | Fact-sheet check on every number, duplicates, limits, kill switch, approval queue |
 | 9 | [Customer analytics per store](customer_analytics/) | Which stores are alike, which will leave, what is each worth? | K-means store segments, churn model (AUC 0.71, 3.2× lift), call list by expected loss, cost-to-serve, assortment gaps |
+| 10 | [Store insights per drugstore](store_insights/) | Can till and purchase data become a report each shop owner trusts and uses? | Two POS formats into a SQL star schema, three layers (analysis, forecast, order advice), privacy by design, model comparison with fallback, 26-week replay, text checked against the numbers |
 | 8 | [Swing trading research](swing_trading/) | Do LLM agents improve a trading strategy, honestly measured? | Random-filter benchmark, costs, risk layer, agents may only veto |
 
 ## Recurring principles
 
-1. **Baseline first.** Every model is compared with a naive or random alternative (projects 1, 8 and 9).
-2. **AI proposes, code checks, people decide.** Guardrails live in code, not only in prompts (projects 4, 5, 7, 8).
+1. **Baseline first.** Every model is compared with a naive or random alternative (projects 1, 8, 9 and 10).
+2. **AI proposes, code checks, people decide.** Guardrails live in code, not only in prompts (projects 4, 5, 7, 8, 10).
 3. **Validated before use.** Requirements traced to tests, with a release conclusion (projects 2 and 5).
 4. **Built to run unattended.** Dry runs, idempotency, logs and alerts (projects 3, 5, 6).
 5. **Costs are part of the design.** Cheap models where possible, budgets and alerts, transaction costs in backtests.
@@ -40,7 +41,7 @@ Related repositories: [adverse-event-triage](https://github.com/truijter98/adver
 
 ```bash
 pip install -r requirements.txt
-pytest                                   # 16 tests across all projects
+pytest                                   # 24 tests across all projects
 python -m forecasting.run
 python -m ai_governance.classifier
 python -m data_quality.run --dry-run
@@ -51,6 +52,7 @@ python -m ops_kpi_pipeline.pipeline --year 2026 --week 47 --demo --dry-run
 python -m social_media_bot.pipeline --today 2026-11-27
 python -m swing_trading.backtest
 python -m customer_analytics.run
+python -m store_insights.run
 python -m viz.make_charts                # regenerate every chart in docs/img
 python -m viz.dashboard                  # regenerate the interactive dashboard
 ```

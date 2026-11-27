@@ -81,3 +81,17 @@
   vendor_model: third_party_saas
   gdp_relevant: false
   autonomy: automated
+
+- id: AI-007
+  name: Store insights report
+  owner: Commercial
+  purpose: Report per store with analysis, sales forecast, order advice and a short summary written by a language model
+  users: [store_owners, account_managers]
+  interacts_with_people: true
+  generates_content: true
+  decides_about_people: false
+  uses_personal_data: false
+  use_areas: [customer_analytics]
+  vendor_model: general_purpose_llm
+  gdp_relevant: false
+  autonomy: advisory
