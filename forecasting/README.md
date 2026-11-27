@@ -11,6 +11,10 @@
 | 26-week simulation of both replenishment policies on unseen demand | `inventory.py` | average stock, fill rate, stockout weeks |
 | Receiving workload per day from open purchase orders, converted to FTE | `inbound.py` | `output/inbound_workload.csv` |
 
+![12-week forecast with 80% interval](../docs/img/forecast_interval.png)
+
+![Forecast error by model](../docs/img/forecast_accuracy.png)
+
 ## Results (synthetic data, 30 SKUs, 3 years of weekly sales)
 
 | Model | WAPE | Bias |
@@ -21,6 +25,19 @@
 
 - **EUR 16k less safety stock** at the same 97% service level, purely from the lower forecast error.
 - In the simulation, the ML policy holds **19% less stock** while the fill rate goes from 99.7% to 100%.
+
+## More than a point forecast
+
+| Extra | File | What it adds |
+|---|---|---|
+| ABC/XYZ segmentation | `abc_xyz.py` | Value (ABC) × demand variability (XYZ), with a service level and replenishment policy per segment |
+| Forecast intervals | `models.py` → `interval_forecast` | 80% interval from out-of-sample errors; about 75% of actual weeks fall inside it |
+
+![ABC/XYZ matrix](../docs/img/abc_xyz.png)
+
+![Stock simulation](../docs/img/inventory_simulation.png)
+
+In the flu season the moving average reacts too late and runs out of stock; the ML forecast sees the season coming.
 
 ## Why it matters in a real organisation
 

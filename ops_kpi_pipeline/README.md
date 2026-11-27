@@ -20,6 +20,8 @@ inbox/                          pipeline.py                         output/Weekl
 | Not-delivered rate | Lines not delivered / order lines | ≤ 0.2% |
 | Scans per hour | Inbound scans / hours, also per team | ≥ 22 |
 
+![Weekly KPI trend](../docs/img/kpi_trend.png)
+
 ## Built for unattended runs
 
 - **Handles messy exports:** the inbound export has title rows above the header; the reader finds the header itself. The CSV uses `;` and decimal commas, as Belgian Excel exports do.

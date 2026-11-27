@@ -23,6 +23,8 @@ Forecasts, replenishment and AI agents are only as good as the master data under
 | returns | R04 | remark required for OTHER/TEMP | major | 34/400 |
 | returns | R03 | valid reason code | major | 6/400 |
 
+![Master data issues by rule](../docs/img/data_quality.png)
+
 ## Run
 
 ```bash

@@ -20,7 +20,7 @@ def make_exports(inbox: Path, year: int, week: int, seed: int | None = None) -> 
             "lines_on_time": 0,
         }
     )
-    outbound["lines_on_time"] = (outbound.order_lines * rng.uniform(0.88, 0.97, 5)).round().astype(int)
+    outbound["lines_on_time"] = (outbound.order_lines * rng.uniform(0.925, 0.985, 5)).round().astype(int)
     out_path = inbox / f"Outbound lines W{week:02d}.xlsx"
     outbound.to_excel(out_path, index=False)
 

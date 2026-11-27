@@ -113,3 +113,52 @@ def test_trading_reviewer_can_only_remove_candidates():
     trades = run(prices, Config(regime_filter=False), reviewer=greedy)["trades"]
     assert all(t.ticker in {"T00", "T01"} for t in trades)
     assert all(t.ticker in seen for t in trades)
+
+
+def test_abc_xyz_covers_all_skus(ds):
+    from forecasting.abc_xyz import classify, matrix
+
+    c = classify(ds.sales, ds.products)
+    assert matrix(c).values.sum() == len(ds.products)
+    assert set(c.abc) <= set("ABC") and c[c.abc == "A"].value_eur.sum() > c[c.abc == "C"].value_eur.sum()
+
+
+def test_interval_contains_point_forecast(ds):
+    from forecasting.models import interval_forecast
+
+    s = ds.sales[ds.sales.sku == ds.products.sku.iloc[0]].sort_values("week")
+    fc = interval_forecast(s, 4)
+    assert ((fc.lower <= fc.forecast) & (fc.forecast <= fc.upper)).all() and len(fc) == 4
+
+
+def test_supplier_scorecard_ranks_unreliable_supplier_last(ds):
+    from procurement_agent.scorecard import scorecard
+
+    card = scorecard(ds)
+    assert card.index[-1] == "S04" and card.loc["S04", "rating"] == "Improve"
+
+
+@pytest.fixture(scope="session")
+def customers():
+    from shared.customers import load
+
+    return load()
+
+
+def test_churn_model_beats_naive_baseline(customers):
+    from customer_analytics import models as m
+
+    ev = m.evaluate_churn(m.churn_training_set(customers, snapshots=8), folds=3)
+    assert ev.loc["logistic_regression", "roc_auc"] > ev.loc["baseline: days since last order", "roc_auc"]
+
+
+def test_segments_and_assortment_gaps(customers):
+    from customer_analytics import models as m
+    from customer_analytics.features import snapshot_features
+
+    f = snapshot_features(customers, customers.orders.date.max() + pd.Timedelta(days=1))
+    stores = f[(f.type != "hospital") & (f.orders_26w > 0)]
+    seg, profile, info = m.segment_stores(stores)
+    assert 3 <= info["k"] <= 6 and seg.segment_name.notna().all()
+    gaps = m.assortment_gaps(customers, seg)
+    assert (gaps.peer_penetration >= 0.5).all() and (gaps.expected_weekly_revenue > 0).all()

@@ -49,6 +49,16 @@ The model is set with `PROCUREMENT_AGENT_MODEL` (default `claude-sonnet-5-5`).
 | PD-1018 | Northlake Pharma | 2500 | EUR 35,525 | manager |
 | PD-1025 | Valemont Care | 500 | EUR 5,890 | manager |
 
+## Supplier scorecard
+
+`scorecard.py` rates every supplier on 52 weeks of receipts: OTIF (50%), price index against the median quote (30%) and quality issues (20%). The agent's quote comparison uses the same on-time figures.
+
+![Supplier scorecard](../docs/img/supplier_scorecard.png)
+
+```bash
+python -m procurement_agent.scorecard
+```
+
 ## Governance
 
 Registered as AI-002 in the AI register (project 2): limited risk, human approval required, GDP-relevant, so it is validated and changed only via change control.

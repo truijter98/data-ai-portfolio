@@ -60,6 +60,16 @@ class GradientBoostingForecaster:
         return np.array(out)
 
 
+def interval_forecast(frame: pd.DataFrame, horizon: int, future_promo: np.ndarray | None = None, holdout: int = 52, coverage: float = 0.8) -> pd.DataFrame:
+    fit_part, check_part = frame.iloc[:-holdout], frame.iloc[-holdout:]
+    check_pred = GradientBoostingForecaster().fit(fit_part).predict(fit_part, holdout, check_part.promo.to_numpy())
+    residuals = check_part.units.to_numpy(float) - check_pred
+    lo, hi = np.quantile(residuals, [(1 - coverage) / 2, 1 - (1 - coverage) / 2])
+    point = GradientBoostingForecaster().fit(frame).predict(frame, horizon, future_promo)
+    weeks = pd.date_range(frame.week.iloc[-1] + pd.Timedelta(weeks=1), periods=horizon, freq="W-MON")
+    return pd.DataFrame({"week": weeks, "forecast": point, "lower": np.maximum(point + lo, 0), "upper": point + hi})
+
+
 def wape(actual: np.ndarray, forecast: np.ndarray) -> float:
     return float(np.abs(actual - forecast).sum() / max(actual.sum(), 1e-9))
 

@@ -29,6 +29,8 @@ On the synthetic data in this repo (random-walk prices, so by construction there
 | A with 0.25% slippage | 869 | −0.03 | −0.68 | 0.95 | −48% |
 | A with 10% drawdown stop | 70 | +0.15 | 0.94 | 1.29 | −10% |
 
+![Strategy versus random filter](../docs/img/trading_equity.png)
+
 Exactly as it should: A is indistinguishable from C, and modest trading costs turn it negative. A backtest framework that "found" an edge here would be broken.
 
 On real market data my own version found a similar picture: about +0.06R per trade over 700+ trades, barely above chance, with costs larger than the net result. The conclusion was to fix data quality and costs first, add a market regime filter, and only then spend money on agents.
