@@ -1,0 +1,83 @@
+- id: AI-001
+  name: Demand forecasting model
+  owner: Supply Chain Planning
+  purpose: Weekly demand forecast per SKU feeding min-max replenishment
+  users: [planners]
+  interacts_with_people: false
+  generates_content: false
+  decides_about_people: false
+  uses_personal_data: false
+  use_areas: [supply_chain]
+  vendor_model: null
+  gdp_relevant: true
+  autonomy: advisory
+
+- id: AI-002
+  name: Procurement agent
+  owner: Purchasing
+  purpose: Proposes purchase orders, compares supplier quotes, drafts supplier emails
+  users: [buyers]
+  interacts_with_people: true
+  generates_content: true
+  decides_about_people: false
+  uses_personal_data: false
+  use_areas: [procurement]
+  vendor_model: general_purpose_llm
+  gdp_relevant: true
+  autonomy: human_approval_required
+
+- id: AI-003
+  name: Compliance advisor
+  owner: Quality Assurance
+  purpose: Answers questions on regulation and the own quality system, with sources
+  users: [quality_team]
+  interacts_with_people: true
+  generates_content: true
+  decides_about_people: false
+  uses_personal_data: false
+  use_areas: [quality, regulatory]
+  vendor_model: general_purpose_llm
+  gdp_relevant: true
+  autonomy: advisory
+
+- id: AI-004
+  name: Regulatory change scan
+  owner: Quality Assurance
+  purpose: Weekly scan of regulatory sources, maps changes to affected SOPs
+  users: [quality_team]
+  interacts_with_people: false
+  generates_content: true
+  decides_about_people: false
+  uses_personal_data: false
+  use_areas: [quality, regulatory]
+  vendor_model: general_purpose_llm
+  gdp_relevant: true
+  autonomy: human_approval_required
+
+- id: AI-005
+  name: CV screening tool (proposed)
+  owner: HR
+  purpose: Ranks applicants for warehouse vacancies
+  users: [recruiters]
+  interacts_with_people: false
+  generates_content: false
+  decides_about_people: true
+  uses_personal_data: true
+  use_areas: [employment]
+  vendor_model: third_party_saas
+  gdp_relevant: false
+  autonomy: advisory
+
+- id: AI-006
+  name: Emotion detection on warehouse cameras (proposed)
+  owner: Operations
+  purpose: Detect stress levels of order pickers from camera images
+  users: [team_leads]
+  interacts_with_people: false
+  generates_content: false
+  decides_about_people: true
+  uses_personal_data: true
+  use_areas: [workplace_emotion_recognition]
+  vendor_model: third_party_saas
+  gdp_relevant: false
+  autonomy: automated

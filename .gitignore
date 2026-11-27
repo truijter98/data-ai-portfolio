@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.venv/
+*/output/
+ops_kpi_pipeline/workdir/
+social_media_bot/KILL_SWITCH

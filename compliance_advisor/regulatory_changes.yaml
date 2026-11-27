@@ -1,0 +1,28 @@
+- id: CH-2026-041
+  source: European Commission
+  title: Updated Q&A on temperature monitoring during transport of medicinal products
+  summary: Clarifies that temperature data loggers used for 2-8C transport must be calibrated and that excursions must be reported to the recipient and investigated before the product is used.
+  published: 2026-11-23
+  effective: 2026-12-15
+  mandatory: true
+- id: CH-2026-042
+  source: National competent authority
+  title: Guidance on returns of medicinal products from pharmacies
+  summary: Reminds wholesalers that returned medicines can only go back to saleable stock after documented assessment, and that cold chain evidence is required for refrigerated products.
+  published: 2026-11-24
+  effective: 2027-06-01
+  mandatory: false
+- id: CH-2026-043
+  source: European Commission
+  title: Guidelines on AI literacy obligations for deployers
+  summary: Explains what measures deployers of AI systems can take to ensure sufficient AI literacy of staff, including training records and role-based training.
+  published: 2026-11-25
+  effective: 2026-11-25
+  mandatory: false
+- id: CH-2026-044
+  source: Customs authority
+  title: New tariff codes for cosmetic products
+  summary: Introduces new customs nomenclature subheadings for perfumes and make-up from next year.
+  published: 2026-11-26
+  effective: 2027-01-01
+  mandatory: true

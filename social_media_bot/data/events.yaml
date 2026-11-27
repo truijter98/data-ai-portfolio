@@ -1,0 +1,12 @@
+league: Northern Baseball League (fictional)
+season_opener: 2027-03-26
+history:
+  - {date: 1998-11-27, type: record, text: "Harbor City Gulls pitcher Lena Ost throws the league's first perfect game", numbers: {strikeouts: 11}}
+  - {date: 2011-11-27, type: trade, text: "Ridgeview Owls trade outfielder Sam Kerrow to the Lakeport Pikes in a four-player deal", numbers: {players: 4}}
+  - {date: 2016-11-28, type: award, text: "Marta Velde wins her third MVP award", numbers: {awards: 3}}
+  - {date: 2003-11-27, type: record, text: "Lakeport Pikes set the league record with a 21-game winning streak", numbers: {games: 21}}
+milestones:
+  - {player: "Jonah Brekke", team: "Harbor City Gulls", stat: career home runs, current: 297, next: 300}
+  - {player: "Ada Lindqvist", team: "Ridgeview Owls", stat: career strikeouts, current: 1988, next: 2000}
+  - {player: "Tom Varga", team: "Lakeport Pikes", stat: career hits, current: 1412, next: 1500}
+banned_terms: [bet, odds, guaranteed, injury rumour]

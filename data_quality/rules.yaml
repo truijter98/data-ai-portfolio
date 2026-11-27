@@ -1,0 +1,25 @@
+products:
+  key: sku
+  rules:
+    - {id: P01, column: sku, check: not_null, severity: critical}
+    - {id: P02, column: sku, check: unique, severity: critical}
+    - {id: P03, column: sku, check: regex, pattern: "^PD-\\d{4}$", severity: major}
+    - {id: P04, column: gtin, check: not_null, severity: critical}
+    - {id: P05, column: gtin, check: gtin_checksum, severity: critical}
+    - {id: P06, column: gtin, check: unique, severity: major}
+    - {id: P07, column: supplier_id, check: foreign_key, reference: suppliers.supplier_id, severity: critical}
+    - {id: P08, column: unit_cost_eur, check: range, min: 0.01, max: 500, severity: major}
+    - {id: P09, column: pack_size, check: allowed_values, values: [10, 12, 20, 24, 50], severity: minor}
+    - {id: P10, column: storage, check: allowed_values, values: [ambient, 2-8C], severity: critical}
+    - {id: P11, column: shelf_life_months, check: range, min: 6, max: 60, severity: major}
+    - {id: P12, column: moq_units, check: range, min: 1, max: 10000, severity: minor}
+
+returns:
+  key: return_id
+  rules:
+    - {id: R01, column: return_id, check: unique, severity: critical}
+    - {id: R02, column: sku, check: foreign_key, reference: products.sku, severity: critical}
+    - {id: R03, column: reason_code, check: allowed_values, values: [DAM, EXP, WRONG, RECALL, TEMP, OTHER], severity: major}
+    - {id: R04, column: remark, check: required_if, condition_column: reason_code, condition_values: [OTHER, TEMP], severity: major}
+    - {id: R05, column: qty, check: range, min: 1, max: 5000, severity: major}
+    - {id: R06, column: batch, check: not_null, severity: critical}
