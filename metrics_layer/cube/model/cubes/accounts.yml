@@ -1,0 +1,39 @@
+cubes:
+  - name: accounts
+    sql_table: marts.dim_account
+    public: false
+    description: One row per real company in the CRM. Test accounts are already removed in dbt.
+
+    dimensions:
+      - name: account_id
+        sql: account_id
+        type: string
+        primary_key: true
+      - name: account_name
+        sql: account_name
+        type: string
+      - name: segment
+        sql: segment
+        type: string
+      - name: country
+        sql: country
+        type: string
+      - name: industry
+        sql: industry
+        type: string
+      - name: acquisition_channel
+        sql: first_touch_channel
+        type: string
+        description: Channel of the first marketing interaction with the account (first touch).
+      - name: is_active_customer
+        sql: is_active_customer
+        type: boolean
+
+    measures:
+      - name: accounts
+        type: count
+      - name: active_customers
+        type: count
+        description: Accounts with a paid subscription on the last day of the latest month.
+        filters:
+          - sql: "{CUBE}.is_active_customer"

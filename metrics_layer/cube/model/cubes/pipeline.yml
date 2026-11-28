@@ -1,0 +1,85 @@
+cubes:
+  - name: pipeline
+    sql_table: marts.fct_pipeline
+    public: false
+    description: One row per sales opportunity, deduplicated in dbt.
+
+    joins:
+      - name: accounts
+        sql: "{CUBE}.account_id = {accounts}.account_id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: opportunity_id
+        sql: opportunity_id
+        type: string
+        primary_key: true
+      - name: opportunity_type
+        sql: opportunity_type
+        type: string
+      - name: stage
+        sql: stage
+        type: string
+      - name: first_touch_channel
+        sql: first_touch_channel
+        type: string
+        description: Channel of the account's first marketing interaction before the opportunity. The default attribution model.
+      - name: last_touch_channel
+        sql: last_touch_channel
+        type: string
+        description: Channel of the last marketing interaction before the opportunity. Shown next to first touch, never mixed with it.
+      - name: created_on
+        sql: "CAST({CUBE}.created_on AS TIMESTAMP)"
+        type: time
+      - name: closed_on
+        sql: "CAST({CUBE}.closed_on AS TIMESTAMP)"
+        type: time
+
+    measures:
+      - name: opportunities
+        type: count
+        meta:
+          owner: Revenue operations
+      - name: pipeline_created
+        type: sum
+        sql: amount_eur
+        format: currency
+        description: Annual value of opportunities by creation date, in EUR at plan FX rates.
+        meta:
+          owner: Revenue operations
+      - name: won_arr
+        type: sum
+        sql: amount_eur
+        format: currency
+        description: Annual value of won opportunities.
+        filters:
+          - sql: "{CUBE}.is_won"
+        meta:
+          owner: Revenue operations
+      - name: won_opportunities
+        type: count
+        filters:
+          - sql: "{CUBE}.is_won"
+        meta:
+          owner: Revenue operations
+      - name: closed_opportunities
+        type: count
+        filters:
+          - sql: "{CUBE}.is_closed"
+        meta:
+          owner: Revenue operations
+      - name: win_rate
+        type: number
+        sql: "1.0 * {won_opportunities} / NULLIF({closed_opportunities}, 0)"
+        format: percent
+        description: Won opportunities divided by closed (won plus lost) opportunities. Open opportunities are left out.
+        meta:
+          owner: Revenue operations
+      - name: avg_sales_cycle_days
+        type: avg
+        sql: sales_cycle_days
+        description: Average days from creation to close, for won opportunities.
+        filters:
+          - sql: "{CUBE}.is_won"
+        meta:
+          owner: Revenue operations

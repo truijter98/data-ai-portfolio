@@ -1,0 +1,29 @@
+name: metrics_layer
+version: "1.0.0"
+profile: metrics_layer
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  metrics_layer:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  metrics_layer:
+    +schema: reference
+    months:
+      +column_types:
+        month_start: date

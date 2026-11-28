@@ -12,3 +12,7 @@ plotly>=5.20
 nbformat>=5.9
 nbclient>=0.9
 ipykernel>=6.0
+duckdb>=1.4
+dbt-core>=1.10
+dbt-duckdb>=1.10
+pg8000>=1.30

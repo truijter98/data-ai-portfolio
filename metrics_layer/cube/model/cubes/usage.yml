@@ -1,0 +1,45 @@
+cubes:
+  - name: usage
+    sql_table: marts.fct_usage_monthly
+    public: false
+    description: Product usage per customer per month.
+
+    joins:
+      - name: accounts
+        sql: "{CUBE}.account_id = {accounts}.account_id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: account_month_key
+        sql: account_month_key
+        type: string
+        primary_key: true
+      - name: month
+        sql: "CAST({CUBE}.month AS TIMESTAMP)"
+        type: time
+
+    measures:
+      - name: interviews
+        type: sum
+        sql: interviews_completed
+        description: Interviews completed on the platform.
+        meta:
+          owner: Product
+      - name: active_seats
+        type: sum
+        sql: active_seats
+        meta:
+          owner: Product
+      - name: active_accounts
+        type: count_distinct
+        sql: account_id
+        description: Accounts with at least one completed interview in the period.
+        filters:
+          - sql: "{CUBE}.interviews_completed > 0"
+        meta:
+          owner: Product
+      - name: interviews_per_active_account
+        type: number
+        sql: "1.0 * {interviews} / NULLIF({active_accounts}, 0)"
+        meta:
+          owner: Product

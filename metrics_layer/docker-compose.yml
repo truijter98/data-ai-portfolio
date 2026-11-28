@@ -1,0 +1,24 @@
+services:
+  cube:
+    image: cubejs/cube:latest
+    ports:
+      - "4000:4000"
+      - "15432:15432"
+    environment:
+      CUBEJS_DB_TYPE: duckdb
+      CUBEJS_DB_DUCKDB_DATABASE_PATH: /cube/warehouse/warehouse.duckdb
+      CUBEJS_API_SECRET: ${CUBEJS_API_SECRET:?set a secret}
+      CUBEJS_SQL_PASSWORD: ${CUBEJS_SQL_PASSWORD:?set a password}
+      CUBEJS_PG_SQL_PORT: "15432"
+      CUBEJS_CACHE_AND_QUEUE_DRIVER: memory
+      CUBEJS_DEV_MODE: "false"
+    volumes:
+      - ./cube:/cube/conf
+      - ./:/cube/warehouse:ro
+
+  metabase:
+    image: metabase/metabase:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      - cube

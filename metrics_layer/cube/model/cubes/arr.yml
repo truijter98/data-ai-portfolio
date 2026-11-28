@@ -1,0 +1,122 @@
+cubes:
+  - name: arr
+    sql_table: marts.fct_arr_monthly
+    public: false
+    description: ARR per customer per month, with the movement that explains the change from the month before.
+
+    joins:
+      - name: accounts
+        sql: "{CUBE}.account_id = {accounts}.account_id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: account_month_key
+        sql: account_month_key
+        type: string
+        primary_key: true
+      - name: month
+        sql: "CAST({CUBE}.month AS TIMESTAMP)"
+        type: time
+      - name: movement_type
+        sql: movement_type
+        type: string
+      - name: is_latest_month
+        sql: is_latest_month
+        type: boolean
+
+    measures:
+      - name: arr
+        type: sum
+        sql: arr
+        format: currency
+        description: >
+          Annual recurring revenue: monthly recurring revenue of subscriptions active on the last day of the month, times 12,
+          in EUR at the fixed plan FX rates. Adds up across customers, not across months: always split by month, or use current_arr.
+        meta:
+          owner: Finance
+      - name: current_arr
+        type: sum
+        sql: arr
+        format: currency
+        description: ARR in the latest closed month.
+        filters:
+          - sql: "{CUBE}.is_latest_month"
+        meta:
+          owner: Finance
+      - name: opening_arr
+        type: sum
+        sql: prior_arr
+        format: currency
+        description: ARR at the end of the previous month.
+        meta:
+          owner: Finance
+      - name: new_arr
+        type: sum
+        sql: new_arr
+        format: currency
+        description: ARR from customers in their first paid month, or returning after having churned.
+        meta:
+          owner: Finance
+      - name: expansion_arr
+        type: sum
+        sql: expansion_arr
+        format: currency
+        description: Increase in ARR from customers who already paid last month.
+        meta:
+          owner: Finance
+      - name: contraction_arr
+        type: sum
+        sql: contraction_arr
+        format: currency
+        description: Decrease in ARR from customers who still pay.
+        meta:
+          owner: Finance
+      - name: churned_arr
+        type: sum
+        sql: churned_arr
+        format: currency
+        description: ARR lost from customers who paid last month and pay nothing this month.
+        meta:
+          owner: Finance
+      - name: net_new_arr
+        type: sum
+        sql: net_new_arr
+        format: currency
+        description: New plus expansion, minus contraction and churn. Equals closing ARR minus opening ARR.
+        meta:
+          owner: Finance
+      - name: customers
+        type: count
+        description: Customers with ARR above zero in the month.
+        filters:
+          - sql: "{CUBE}.arr > 0"
+        meta:
+          owner: Finance
+      - name: arr_12m_ago
+        type: sum
+        sql: arr_12m_ago
+        public: false
+      - name: arr_from_customers_12m_ago
+        type: sum
+        sql: arr_from_customers_12m_ago
+        public: false
+      - name: retained_arr_12m
+        type: sum
+        sql: retained_arr_12m
+        public: false
+      - name: net_revenue_retention
+        type: number
+        sql: "1.0 * {arr_from_customers_12m_ago} / NULLIF({arr_12m_ago}, 0)"
+        format: percent
+        description: >
+          Today's ARR from the customers we had 12 months ago, divided by their ARR 12 months ago.
+          Includes expansion, contraction and churn; excludes customers won since.
+        meta:
+          owner: Finance
+      - name: gross_revenue_retention
+        type: number
+        sql: "1.0 * {retained_arr_12m} / NULLIF({arr_12m_ago}, 0)"
+        format: percent
+        description: Like net revenue retention, but expansion is not counted, so it can never exceed 100%.
+        meta:
+          owner: Finance

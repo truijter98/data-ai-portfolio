@@ -1,0 +1,92 @@
+views:
+  - name: revenue
+    description: ARR, the monthly ARR bridge and retention. The one place every team gets its revenue numbers from.
+    cubes:
+      - join_path: arr
+        includes:
+          - month
+          - movement_type
+          - arr
+          - current_arr
+          - opening_arr
+          - new_arr
+          - expansion_arr
+          - contraction_arr
+          - churned_arr
+          - net_new_arr
+          - customers
+          - net_revenue_retention
+          - gross_revenue_retention
+      - join_path: arr.accounts
+        includes:
+          - segment
+          - country
+          - industry
+          - acquisition_channel
+          - account_name
+    access_policy:
+      - groups: [finance, leadership]
+        member_level:
+          includes: "*"
+      - groups: [gtm, product]
+        member_level:
+          excludes:
+            - account_name
+
+  - name: sales_pipeline
+    description: Opportunities, win rate and marketing attribution.
+    cubes:
+      - join_path: pipeline
+        includes: "*"
+        excludes:
+          - opportunity_id
+      - join_path: pipeline.accounts
+        includes:
+          - segment
+          - country
+          - industry
+    access_policy:
+      - groups: [finance, leadership, gtm]
+        member_level:
+          includes: "*"
+      - group: regional_sales
+        member_level:
+          includes: "*"
+        row_level:
+          filters:
+            - member: country
+              operator: equals
+              values: ["{ securityContext.country }"]
+
+  - name: product_usage
+    description: Interviews and active accounts.
+    cubes:
+      - join_path: usage
+        includes: "*"
+        excludes:
+          - account_month_key
+      - join_path: usage.accounts
+        includes:
+          - segment
+          - country
+    access_policy:
+      - groups: [product, gtm, leadership, finance]
+        member_level:
+          includes: "*"
+
+  - name: receivables
+    description: Invoiced and outstanding amounts. Finance only.
+    cubes:
+      - join_path: invoices
+        includes: "*"
+        excludes:
+          - invoice_id
+      - join_path: invoices.accounts
+        includes:
+          - account_name
+          - segment
+          - country
+    access_policy:
+      - group: finance
+        member_level:
+          includes: "*"

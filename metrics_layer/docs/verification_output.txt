@@ -1,0 +1,19 @@
+Check                                                          Semantic layer          Warehouse
+OK   ARR, latest month, asked as finance                         3,238,917.37       3,238,917.37
+OK   Net revenue retention                                             0.9264             0.9264
+OK   Customers                                                            156                156
+OK   ARR, latest month, asked as gtm                             3,238,917.37       3,238,917.37
+OK   Bridge: opening + net new = closing                         3,238,917.37       3,238,917.37
+OK   Win rate per channel (6 values)                                  6 match            6 match
+OK   Row-level: regional sales (GB) sees only GB pipeline        4,980,369.79       4,980,369.79
+OK   Receivables asked as gtm: nothing returned                          True               True
+OK   Receivables asked as finance                                  146,189.63         146,189.63
+OK   Customer names in revenue asked as gtm: nothing returned               True               True
+OK   Customer names in revenue asked as finance: returned                True               True
+OK   No group at all: nothing returned                                   True               True
+OK   SQL API, as a BI tool connects (finance): ARR               3,238,917.37       3,238,917.37
+OK   SQL API as gtm on receivables: nothing returned                     True               True
+OK   SQL API with a wrong password: refused                           refused            refused
+OK   SQL API as an unknown user: refused                              refused            refused
+
+All checks passed: one definition, one number.

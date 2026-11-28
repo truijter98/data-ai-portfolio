@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: stg_crm__accounts
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+  - name: stg_crm__opportunities
+    description: Deduplicated on opportunity_id, keeping the row that was loaded last.
+    columns:
+      - name: opportunity_id
+        data_tests: [unique, not_null]
+  - name: stg_billing__subscriptions
+    columns:
+      - name: subscription_id
+        data_tests: [unique, not_null]
+      - name: mrr_eur
+        description: Monthly recurring revenue converted at the fixed plan FX rate.
+        data_tests: [not_null]
+  - name: stg_marketing__touches
+    columns:
+      - name: touch_id
+        data_tests: [unique, not_null]

@@ -376,8 +376,42 @@ def store_charts() -> None:
     save(fig, "store_lines_vs_lost")
 
 
+def metrics_charts() -> None:
+    import duckdb
+
+    from metrics_layer.generate import DB
+
+    con = duckdb.connect(str(DB), read_only=True)
+    m = con.execute(
+        "select month, sum(arr) as arr, sum(new_arr) as new, sum(expansion_arr) as expansion, sum(contraction_arr + churned_arr) as lost "
+        "from marts.fct_arr_monthly group by 1 order by 1"
+    ).df()
+    con.close()
+    m["month"] = pd.to_datetime(m.month)
+    last = m.tail(12)
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(9, 6), gridspec_kw={"height_ratios": [1.3, 1]}, sharex=False)
+    ax.plot(m.month, m.arr / 1e6, color=BLUE, lw=2)
+    ax.annotate(f"EUR {m.arr.iloc[-1] / 1e6:.2f}M", (m.month.iloc[-1], m.arr.iloc[-1] / 1e6), xytext=(6, 0), textcoords="offset points", va="center", color=INK, fontsize=10)
+    ax.set_ylabel("ARR (EUR M)")
+    ax.set_ylim(bottom=0)
+    ax.set_title("ARR and the monthly bridge behind it")
+    subtitle(ax, "Fictional SaaS company · ARR at fixed plan FX rates · the bridge reconciles to the cent in every month (dbt test)")
+    width = 20
+    ax2.bar(last.month, last.new / 1000, width=width, color=BLUE, label="New")
+    ax2.bar(last.month, last.expansion / 1000, width=width, bottom=last.new / 1000, color=AQUA, label="Expansion")
+    ax2.bar(last.month, -last.lost / 1000, width=width, color=ORANGE, label="Contraction and churn")
+    ax2.axhline(0, color=BASELINE, lw=1)
+    ax2.set_ylabel("Change in ARR (EUR k)")
+    ax2.legend(loc="upper left", ncol=3)
+    ax2.grid(axis="x", visible=False)
+    ax2.set_ylim(top=(last.new + last.expansion).max() / 1000 * 1.3)
+    bar_ends(ax2)
+    fig.subplots_adjust(hspace=0.3)
+    save(fig, "metrics_arr_bridge")
+
+
 def main() -> None:
-    for fn in (forecast_charts, supplier_chart, data_quality_chart, kpi_chart, trading_chart, customer_charts, store_charts):
+    for fn in (forecast_charts, supplier_chart, data_quality_chart, kpi_chart, trading_chart, customer_charts, store_charts, metrics_charts):
         fn()
         print("done", fn.__name__)
 

@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: channel_mapping
+    description: Maps the hand-typed channel names from marketing to one agreed list. Owned by marketing operations; a new spelling fails the build until it is mapped.
+    columns:
+      - name: channel_raw
+        description: Channel as typed, lower case and trimmed.
+        data_tests: [unique, not_null]
+  - name: plan_fx_rates
+    description: Fixed FX rates for the financial year, set by finance. ARR is always reported at these rates.
+    columns:
+      - name: currency
+        data_tests: [unique, not_null]
+  - name: months
+    description: Calendar months covered by the reporting model.
+    columns:
+      - name: month_start
+        data_tests: [unique, not_null]

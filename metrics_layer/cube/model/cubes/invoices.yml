@@ -1,0 +1,39 @@
+cubes:
+  - name: invoices
+    sql_table: marts.fct_invoices
+    public: false
+    description: Invoices in EUR at plan FX rates. Financial data.
+
+    joins:
+      - name: accounts
+        sql: "{CUBE}.account_id = {accounts}.account_id"
+        relationship: many_to_one
+
+    dimensions:
+      - name: invoice_id
+        sql: invoice_id
+        type: string
+        primary_key: true
+      - name: status
+        sql: status
+        type: string
+      - name: invoice_date
+        sql: "CAST({CUBE}.invoice_date AS TIMESTAMP)"
+        type: time
+
+    measures:
+      - name: invoiced
+        type: sum
+        sql: amount_eur
+        format: currency
+        meta:
+          owner: Finance
+      - name: outstanding
+        type: sum
+        sql: amount_eur
+        format: currency
+        description: Invoiced amount that has not been paid yet.
+        filters:
+          - sql: "{CUBE}.is_outstanding"
+        meta:
+          owner: Finance

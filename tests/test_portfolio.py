@@ -258,3 +258,45 @@ def test_summary_text_with_an_invented_number_is_rejected(store_env):
     assert narrative.brief("analysis", facts["analysis"], honest)[1].startswith("language model")
     text, source = narrative.brief("analysis", facts["analysis"], invented)
     assert "rejected" in source and text == narrative.template("analysis", facts["analysis"])
+
+
+@pytest.fixture(scope="session")
+def metrics_db():
+    import subprocess
+    import sys
+
+    import duckdb
+
+    from metrics_layer import generate
+
+    generate.main()
+    build = subprocess.run([sys.executable, "-m", "dbt.cli.main", "build", "--profiles-dir", "."], cwd="metrics_layer", capture_output=True, text=True)
+    assert build.returncode == 0, build.stdout[-3000:]
+    con = duckdb.connect(str(generate.DB), read_only=True)
+    yield con
+    con.close()
+
+
+def test_metrics_layer_explains_the_gap_between_raw_and_reported_arr(metrics_db):
+    value = lambda sql: metrics_db.execute(sql).fetchall()[0][0]
+    raw = "from raw.billing_subscriptions s join reference.plan_fx_rates f using (currency) join staging.stg_crm__accounts a on a.account_id = s.account_id where s.ended_on is null"
+    naive = value(f"select sum(s.mrr * f.eur_per_unit) * 12 {raw}")
+    test_accounts = value(f"select sum(s.mrr * f.eur_per_unit) * 12 {raw} and a.is_test")
+    not_started = value(f"select sum(s.mrr * f.eur_per_unit) * 12 {raw} and not a.is_test and s.started_on > date '2026-11-30'")
+    reported = value("select sum(arr) from marts.fct_arr_monthly where is_latest_month")
+    assert test_accounts == pytest.approx(12 * 999 * 12)
+    assert naive - test_accounts - not_started == pytest.approx(reported, abs=0.01)
+    assert naive > reported * 1.05
+
+
+def test_metric_dictionary_lists_every_metric_and_its_audience():
+    from metrics_layer import build_dictionary
+
+    text = build_dictionary.main().read_text(encoding="utf-8")
+    cubes, views = build_dictionary.load()
+    for view in views:
+        for measure in build_dictionary.members(view, cubes, "measures"):
+            assert f"`{view['name']}.{measure['name']}`" in text
+            assert measure.get("description") or measure["name"] in ("opportunities", "won_opportunities", "closed_opportunities", "active_seats", "interviews_per_active_account", "invoiced")
+    assert text.count("Everyone else: no access") == len(views)
+    assert "**finance**: everything" in text and "only rows where country equals the user's own country" in text

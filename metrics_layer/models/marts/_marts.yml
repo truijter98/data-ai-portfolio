@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: dim_account
+    description: One row per real company in the CRM. Internal test accounts are removed here, once, so no dashboard has to remember to do it.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["SMB", "Mid-market", "Enterprise"]
+      - name: first_touch_channel
+        description: Channel of the very first marketing interaction with the account.
+      - name: first_paid_month
+        description: First month the account had a paid subscription at month end. Empty for leads.
+      - name: current_arr
+        description: ARR in EUR at plan FX rates in the latest month, 0 for non-customers.
+
+  - name: fct_arr_monthly
+    description: >
+      One row per customer per month from the first paid month onwards, also after churn.
+      ARR is the monthly recurring revenue of subscriptions active on the last day of the month, times 12,
+      in EUR at fixed plan FX rates so that currency swings do not look like growth.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["account_id", "month"]
+    columns:
+      - name: account_month_key
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_id
+      - name: month
+        data_tests: [not_null]
+      - name: arr
+        data_tests: [not_null]
+      - name: movement_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["new", "reactivation", "expansion", "contraction", "churn", "retained", "inactive"]
+
+  - name: fct_pipeline
+    description: One row per sales opportunity, deduplicated, with first-touch and last-touch marketing channel. Amounts in EUR at plan FX rates.
+    columns:
+      - name: opportunity_id
+        data_tests: [unique, not_null]
+      - name: stage
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["open", "won", "lost"]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_id
+
+  - name: fct_usage_monthly
+    description: Product usage per customer per month.
+    columns:
+      - name: account_month_key
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests: [not_null]
+
+  - name: fct_invoices
+    description: Invoices in EUR at plan FX rates. Financial data, only exposed through the finance view of the semantic layer.
+    columns:
+      - name: invoice_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["paid", "open"]

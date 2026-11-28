@@ -7,3 +7,10 @@ __pycache__/
 ops_kpi_pipeline/workdir/
 social_media_bot/KILL_SWITCH
 store_insights/workdir/
+metrics_layer/warehouse.duckdb
+metrics_layer/target/
+metrics_layer/logs/
+metrics_layer/dbt_packages/
+metrics_layer/.user.yml
+metrics_layer/cube/.cubestore/
+node_modules/
