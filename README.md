@@ -2,7 +2,7 @@
 
 I lead data and AI at a pharmaceutical wholesaler. This portfolio shows how I work: start from a business question, compare with a simple baseline, let code check what AI produces, and write it up so a non-technical colleague can follow.
 
-Everything runs on made-up data for a fictional company, **PharmaDistrib**. No employer code, names or figures are used.
+Most projects are based on real projects from my work. I rebuilt each one from scratch for this portfolio, on made-up data for a fictional company, **PharmaDistrib**. No employer code, names or figures are used.
 
 ## Start here
 
