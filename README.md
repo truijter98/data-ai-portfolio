@@ -1,48 +1,97 @@
-# Data & AI portfolio — supply chain, governance and agents
+# Data & AI portfolio
 
-Eleven working projects, most of them around one fictional company, **PharmaDistrib**, a pharmaceutical wholesaler. They show how I approach data and AI in a regulated supply chain: start from the business question, measure against a baseline, keep humans in charge of decisions, and document everything so others can check it.
+I lead data and AI at a pharmaceutical wholesaler. This portfolio shows how I work: start from a business question, compare with a simple baseline, let code check what AI produces, and write it up so a non-technical colleague can follow.
 
-All data is synthetic or fictional. The projects are rewritten versions of patterns I built in practice, without any employer code, names or figures.
+Everything runs on made-up data for a fictional company, **PharmaDistrib**. No employer code, names or figures are used.
 
-![Churn by region](docs/img/customer_churn_region.png)
+## Start here
 
-**Look first:** [notebook: machine learning per drugstore](notebooks/01_customer_segments_and_churn.ipynb) · [notebook: forecasting walkthrough](notebooks/02_forecasting_walkthrough.ipynb) · [store insights: the report a shop owner gets](store_insights/) · interactive dashboard in [`docs/index.html`](docs/index.html)
+Three things you can open without installing anything.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<a href="https://truijter98.github.io/data-ai-portfolio/"><img src="docs/img/forecast_interval.png" alt="Forecast with uncertainty band"></a>
+<br><b><a href="https://truijter98.github.io/data-ai-portfolio/">Interactive dashboard</a></b>
+<br>Forecasts, customers and data quality on one page. Opens in your browser.
+</td>
+<td width="33%" valign="top">
+<a href="https://truijter98.github.io/data-ai-portfolio/store_report.html"><img src="docs/img/store_report_advice.png" alt="Order advice for one store"></a>
+<br><b><a href="https://truijter98.github.io/data-ai-portfolio/store_report.html">The report a shop owner gets</a></b>
+<br>Sales analysis, forecast and order advice for one drugstore, in plain language.
+</td>
+<td width="33%" valign="top">
+<a href="metrics_layer/"><img src="docs/img/metrics_arr_bridge.png" alt="ARR and the monthly bridge"></a>
+<br><b><a href="metrics_layer/">One source of truth</a></b>
+<br>Sales says ARR is 3.5 million, finance says 3.2. A dbt and Cube project that shows why, and settles it.
+</td>
+</tr>
+</table>
 
 ## Projects
 
-| # | Project | Business question | Highlights |
-|---|---|---|---|
-| 1 | [Demand forecasting & replenishment](forecasting/) | How much stock do we need for a 97% service level? | Gradient boosting beats naive forecasts (WAPE 13.5% vs 18.1%), **EUR 16k less safety stock**, forecast intervals, ABC/XYZ, min-max advice, inbound FTE planning |
-| 2 | [AI governance & EU AI Act](ai_governance/) | How do we use AI responsibly in a GDP environment? | AI register, rule-based risk classification, validation framework with release decision |
-| 3 | [Master data quality](data_quality/) | Can we trust the data we automate on? | Rules in YAML, GTIN check digits, weighted quality score, scheduler-friendly exit codes |
-| 4 | [AI procurement agent](procurement_agent/) | Can an agent prepare weekly purchasing without ordering on its own? | Claude tool use, guardrails in code, approval thresholds, audit log, supplier scorecard |
-| 5 | [Compliance advisor & regulatory scan](compliance_advisor/) | How do we keep up with regulation and answer questions with sources? | RAG with scope check and refusal, 9/9 validation tests, weekly scan that maps changes to SOPs |
-| 6 | [Warehouse KPI pipeline](ops_kpi_pipeline/) | Can the Monday KPI routine run by itself? | Messy Excel exports, idempotent runs, archive, logs, loud failures |
-| 7 | [Social media automation](social_media_bot/) | Can a content account run without posting mistakes? | Fact-sheet check on every number, duplicates, limits, kill switch, approval queue |
-| 9 | [Customer analytics per store](customer_analytics/) | Which stores are alike, which will leave, what is each worth? | K-means store segments, churn model (AUC 0.71, 3.2× lift), call list by expected loss, cost-to-serve, assortment gaps |
-| 10 | [Store insights per drugstore](store_insights/) | Can till and purchase data become a report each shop owner trusts and uses? | Two POS formats into a SQL star schema, three layers (analysis, forecast, order advice), privacy by design, model comparison with fallback, 26-week replay, text checked against the numbers |
-| 11 | [One source of truth: dbt + Cube](metrics_layer/) | Sales says ARR is 3.5 million, finance says 3.2. Who is right? | dbt project with 40 tests, Cube semantic layer with 24 defined metrics and access rules, generated metric dictionary, 16 checks that every group gets the same number |
-| 8 | [Swing trading research](swing_trading/) | Do LLM agents improve a trading strategy, honestly measured? | Random-filter benchmark, costs, risk layer, agents may only veto |
+Each project answers one business question. Every folder has its own README with the result, the method and the limits.
 
-## Recurring principles
+### Numbers people can trust
 
-1. **Baseline first.** Every model is compared with a naive or random alternative (projects 1, 8, 9 and 10).
-2. **AI proposes, code checks, people decide.** Guardrails live in code, not only in prompts (projects 4, 5, 7, 8, 10).
-3. **Validated before use.** Requirements traced to tests, with a release conclusion (projects 2 and 5); metric definitions checked against the warehouse (project 11).
-4. **Built to run unattended.** Dry runs, idempotency, logs and alerts (projects 3, 5, 6).
-5. **Costs are part of the design.** Cheap models where possible, budgets and alerts, transaction costs in backtests.
+| Project | Question | Result |
+|---|---|---|
+| [One source of truth: dbt + Cube](metrics_layer/) | Two teams report a different ARR. Who is right? | Both, and the gap is explained to the euro. 40 tests, 24 defined metrics, access rules per team |
+| [Master data quality](data_quality/) | Can we trust the data we automate on? | Rules a business user can read, one quality score, and a run that fails loudly |
+| [Warehouse KPI pipeline](ops_kpi_pipeline/) | Can the Monday KPI routine run by itself? | Messy Excel exports in, checked KPIs out, safe to run twice |
+
+### Forecasts and customers
+
+| Project | Question | Result |
+|---|---|---|
+| [Demand forecasting & replenishment](forecasting/) | How much stock do we need for a 97% service level? | Forecast error of 13.5% against 18.1% for the simple method, and EUR 16k less safety stock |
+| [Customer analytics per store](customer_analytics/) | Which stores are alike, which will leave, what is each worth? | Store segments, a churn model that finds leavers 3.2 times better than chance, a call list for account managers |
+| [Store insights per drugstore](store_insights/) | Can till data become a report a shop owner trusts and uses? | Analysis, forecast and order advice per store. In a 26-week replay, lost demand falls from 2.46% to 0.20% when the advice is followed in full |
+
+### AI with checks
+
+| Project | Question | Result |
+|---|---|---|
+| [AI procurement agent](procurement_agent/) | Can an agent prepare weekly purchasing without ordering on its own? | The agent proposes, code checks quotes, quantities and approval limits, a person approves |
+| [Compliance advisor & regulatory scan](compliance_advisor/) | How do we keep up with regulation and answer with sources? | Answers only from its own sources, refuses questions outside its scope, passes 9 of 9 validation tests |
+| [AI governance & EU AI Act](ai_governance/) | How do we use AI responsibly in a regulated company? | An AI register, risk classes set by rules, and a validation step before release |
+| [Social media automation](social_media_bot/) | Can a content account run without posting mistakes? | Every number is checked against a fact sheet, and a person approves the queue |
+
+### Side project
+
+| Project | Question | Result |
+|---|---|---|
+| [Swing trading research](swing_trading/) | Do AI agents improve a trading strategy when measured fairly? | Tested against a random filter with costs included. Agents may only veto |
+
+## Walkthroughs
+
+Two notebooks that explain the reasoning step by step, with the output already in them.
+
+- [Machine learning per drugstore: segments and churn](notebooks/01_customer_segments_and_churn.ipynb)
+- [Forecasting, from baseline to model](notebooks/02_forecasting_walkthrough.ipynb)
+
+## How I work
+
+1. **Baseline first.** Every model is compared with a simple or random alternative. If it does not beat that, it does not ship.
+2. **AI proposes, code checks, people decide.** The rules live in code, not only in a prompt.
+3. **Tested before use.** Requirements are traced to tests, and metric definitions are checked against the source.
+4. **Built to run unattended.** Dry runs, logs, and failures that are hard to miss.
+5. **Limits stated.** Each README says what the project does not prove.
 
 ## About me
 
-I combine a background in English language and literature with hands-on data and AI work in pharmaceutical logistics. That mix shows in this repo: the code works, but the READMEs, validation reports and governance documents matter just as much, because AI in a regulated environment only succeeds when people understand and trust it. Writing clear prompts, procedures and explanations for non-technical colleagues is a large part of the job.
+I combine a background in English language and literature with hands-on data and AI work in pharmaceutical logistics. That mix shows here: the code works, but the READMEs, validation reports and governance documents matter just as much. AI in a regulated company only succeeds when people understand it and trust it, so writing clear explanations for non-technical colleagues is a large part of the job.
 
 Related repositories: [adverse-event-triage](https://github.com/truijter98/adverse-event-triage) · [drug-supply-signals](https://github.com/truijter98/drug-supply-signals) · [Deliveries-analyse](https://github.com/truijter98/Deliveries-analyse)
 
-## Run it
+## Run it yourself
+
+<details>
+<summary>Commands for every project</summary>
 
 ```bash
 pip install -r requirements.txt
-pytest                                   # 26 tests across all projects
+pytest
 python -m forecasting.run
 python -m ai_governance.classifier
 python -m data_quality.run --dry-run
@@ -55,8 +104,10 @@ python -m swing_trading.backtest
 python -m customer_analytics.run
 python -m store_insights.run
 python -m metrics_layer.generate && (cd metrics_layer && dbt build --profiles-dir .)
-python -m viz.make_charts                # regenerate every chart in docs/img
-python -m viz.dashboard                  # regenerate the interactive dashboard
+python -m viz.make_charts
+python -m viz.dashboard
 ```
 
-Everything runs without an API key. With `ANTHROPIC_API_KEY` set, projects 4, 5, 7 and 8 use Claude instead of their rule-based fallback.
+Everything runs without an API key. With `ANTHROPIC_API_KEY` set, the agent projects use Claude instead of their rule-based fallback. `pytest` runs 26 tests across all projects.
+
+</details>
